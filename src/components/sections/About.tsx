@@ -9,18 +9,16 @@ function initials(name: string) {
     .toUpperCase()
 }
 
-// Placeholder tile for members without a photo: a mini landscape with their
-// initials in the sun. Colors cycle through the .tile-N variants in CSS.
 function Tile({ name, variant }: { name: string; variant: number }) {
   return (
-    <svg className={`tile tile-${variant}`} viewBox="0 0 400 260" aria-hidden="true">
-      <rect className="tile-bg" width="400" height="260" />
-      <circle className="tile-sun" cx="290" cy="95" r="48" />
-      <text className="tile-initials" x="290" y="95" textAnchor="middle" dominantBaseline="central">
+    <svg className={`tile tile-${variant}`} viewBox="0 0 400 400" aria-hidden="true">
+      <rect className="tile-bg" width="400" height="400" />
+      <circle className="tile-sun" cx="270" cy="150" r="56" />
+      <text className="tile-initials" x="270" y="150" textAnchor="middle" dominantBaseline="central">
         {initials(name)}
       </text>
-      <path className="tile-hill" d="M0 200 L90 140 L170 190 L260 130 L400 205 V260 H0Z" />
-      <path className="tile-ground" d="M0 235 C120 215 260 245 400 225 V260 H0Z" />
+      <path className="tile-hill" d="M0 320 L90 250 L170 305 L260 235 L400 320 V400 H0Z" />
+      <path className="tile-ground" d="M0 360 C120 335 260 370 400 345 V400 H0Z" />
     </svg>
   )
 }
@@ -31,10 +29,10 @@ export default function About() {
       <div className="band statement">
         <div>
           <p className="eyebrow">About</p>
-          <h2>Everyone you pass has a story.</h2>
+          <h2>Everyone has a story.</h2>
         </div>
         <p className="lead">
-          [Describe the problem space, your users, and the vision behind Sonderly.]
+          Sonderly bridges the gap between cultures through stories. Drift into someone else's galaxy and experience their memories. Record your own and watch each story grow into a star that shines brighter the more you share.
         </p>
       </div>
 
