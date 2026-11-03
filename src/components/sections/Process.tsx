@@ -19,7 +19,7 @@ function coverUrl(slug: string) {
   }
 }
 
-type Ext = 'pdf' | 'pptx'
+type Ext = 'pdf' | 'pptx' | 'video' | 'readme' | 'prototype'
 
 interface Step {
   number: string // CS147 assignment number, e.g. 'A1'
@@ -27,6 +27,24 @@ interface Step {
   title: string
   // External links (e.g. Google Drive) take priority over local files.
   links?: Partial<Record<Ext, string>>
+  hasVideo?: boolean // show a VIDEO button alongside PDF / PPTX
+  hasReadme?: boolean // show a README button (local file: <slug>-readme.pdf)
+  hasPrototype?: boolean // show a PROTOTYPE button (e.g. a Figma link)
+}
+
+function stepExts(step: Step): Ext[] {
+  return [
+    'pdf',
+    'pptx',
+    ...(step.hasVideo ? (['video'] as const) : []),
+    ...(step.hasReadme ? (['readme'] as const) : []),
+    ...(step.hasPrototype ? (['prototype'] as const) : []),
+  ]
+}
+
+function localFile(step: Step, ext: Ext) {
+  if (ext === 'readme') return fileUrl(`${step.slug}-readme.pdf`)
+  return fileUrl(`${step.slug}.${ext}`)
 }
 
 const STEPS: Step[] = [
@@ -52,16 +70,35 @@ const STEPS: Step[] = [
     number: 'A4',
     slug: 'concept-video',
     title: 'Concept Video',
+    hasVideo: true,
     links: {
       pdf: 'https://drive.google.com/file/d/1NRV31dbu1S6lrZcvU4ioXbPdfFfD6GR6/view?usp=drive_link',
       pptx: 'https://docs.google.com/presentation/d/1qjAKO2XMDRVCW67hTXb8kTa-0_GyPBPD/edit?usp=drive_link&ouid=102753325920111179025&rtpof=true&sd=true',
+      video: 'https://www.youtube.com/watch?v=ULYpR_qTOI4',
     },
   },
-  { number: 'A5', slug: 'lofi-prototype', title: 'Low-fi Prototype & Usability Test' },
-  { number: 'A6', slug: 'medfi-prototype', title: 'Medium-fi Prototype' },
+  {
+    number: 'A5',
+    slug: 'lofi-prototype',
+    title: 'Low-fi Prototype & Usability Test',
+    links: {
+      pdf: 'https://drive.google.com/file/d/1V2Ir5flFIPuenz2pjsOi-XeNy196eEly/view?usp=drive_link',
+      pptx: 'https://docs.google.com/presentation/d/1iz7KMZouKDLM_d9W9BECPXqFyESEVrX_/edit?usp=drive_link&ouid=102753325920111179025&rtpof=true&sd=true',
+    },
+  },
+  {
+    number: 'A6',
+    slug: 'medfi-prototype',
+    title: 'Medium-fi Prototype',
+    hasReadme: true,
+    hasPrototype: true,
+    links: {
+      prototype:'https://www.figma.com/design/JIE7hMaGvJvHqJe1VoXkyy/CS147-Medium-Fi-Prototype?node-id=0-1&t=cnF7jqM5Grl4dScI-1',
+    },
+  },
   { number: 'A8', slug: 'hifi-prototype', title: 'High-fi Prototype' },
   { number: 'A9', slug: 'heuristic-evaluation', title: 'Heuristic Evaluation' },
-  { number: 'A10', slug: 'poster-pitch-demo', title: 'Poster, Pitch, & Demo' },
+  { number: 'A10', slug: 'poster-pitch-demo', title: 'Poster, Pitch, & Demo', hasVideo: true },
   { number: 'A11', slug: 'final-report', title: 'Final Report' },
 ]
 
@@ -83,9 +120,9 @@ export default function Process() {
             <span className="step-number">{step.number}</span>
             <h3>{step.title}</h3>
             <div className="step-files">
-              {(['pdf', 'pptx'] as const).map((ext) => {
+              {stepExts(step).map((ext) => {
                 const link = step.links?.[ext]
-                const url = link ?? fileUrl(`${step.slug}.${ext}`)
+                const url = link ?? localFile(step, ext)
                 return url ? (
                   <a key={ext} href={url} className="file-button" target="_blank" rel="noreferrer">
                     {ext.toUpperCase()} {link ? '↗' : '↓'}
