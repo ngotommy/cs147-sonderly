@@ -3,11 +3,11 @@
   --content-width: 1120px;
   --gutter: clamp(16px, 4vw, 48px);
 
-  /* Palette: galaxy */
-  --space: #0b0d2a;     /* deep navy background */
-  --nebula: #3b2f72;    /* purple surfaces and borders */
-  --glow: #b49cff;      /* violet accent */
-  --stardust: #ece9fb;  /* text and light bands */
+  /* Palette: Sonderly brand */
+  --space: #2d1628;     /* Plum: main background */
+  --nebula: #75506f;    /* Dusk: lighter purple surfaces and borders */
+  --glow: #fa8b99;      /* Blush: pink highlight */
+  --stardust: #f8eef1;  /* warm off-white text and light bands */
   --dusk: color-mix(in srgb, var(--nebula) 55%, var(--space));
 
   --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
@@ -196,7 +196,8 @@ h1, h2, h3 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stars .twinkle { animation: none; }
+  .stars .twinkle,
+  .step-star svg { animation: none; }
 }
 
 .landscape .far { fill: var(--far); }
@@ -327,16 +328,106 @@ h1, h2, h3 {
 .steps {
   list-style: none;
   padding: 0;
-  margin: 48px 0 0;
+  margin: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 64px 48px;
+  gap: 0;
 }
 
+.steps-wrap {
+  position: relative;
+  margin-top: 48px;
+}
+
+/* Constellation: each assignment is a star in a channel between its cover and
+   its text; rows alternate sides and a line joins the stars in order. */
 .step {
+  --channel: 140px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) var(--channel) minmax(0, 6fr);
+  grid-template-areas: 'cover channel body';
+  align-items: center;
+  padding: 36px 0;
+  scroll-margin-top: calc(var(--nav-height) + 24px);
+}
+
+.step.flip {
+  grid-template-columns: minmax(0, 6fr) var(--channel) minmax(0, 5fr);
+  grid-template-areas: 'body channel cover';
+}
+
+.step:first-child {
+  padding-top: 0;
+}
+
+.step-cover { grid-area: cover; }
+.step-body { grid-area: body; }
+
+.step.flip .step-body {
+  text-align: right;
+}
+
+.step.flip .step-files {
+  justify-content: flex-end;
+}
+
+.step-channel {
+  grid-area: channel;
+  align-self: stretch;
+  position: relative;
+}
+
+.step-star {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--star-x) * 100%);
+  width: 26px;
+  height: 26px;
+  translate: -50% -50%;
+  z-index: 1;
+}
+
+.step-star svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: var(--glow);
+  filter: drop-shadow(0 0 6px var(--glow));
+  transition: scale 0.3s;
+}
+
+.step-star svg {
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.step:nth-child(3n) .step-star svg { animation-delay: -1.3s; }
+.step:nth-child(3n + 1) .step-star svg { animation-delay: -2.6s; }
+
+.step:hover .step-star svg {
+  scale: 1.35;
+  animation-play-state: paused;
+  opacity: 1;
+}
+
+.constellation {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.constellation polyline {
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  opacity: 0.45;
+}
+
+.step-body {
   display: flex;
   flex-direction: column;
-  scroll-margin-top: calc(var(--nav-height) + 24px);
 }
 
 .step-cover {
@@ -344,7 +435,45 @@ h1, h2, h3 {
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-radius: 8px;
-  margin-bottom: 18px;
+}
+
+/* Embedded video: same box as a cover, slightly wider to fit 16:9. */
+.step-video {
+  aspect-ratio: 16 / 9;
+  border: none;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--dusk) center / cover no-repeat;
+  cursor: pointer;
+}
+
+.play-icon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--glow);
+  box-shadow: 0 0 0 8px color-mix(in srgb, var(--glow) 30%, transparent);
+  transition: scale 0.2s;
+}
+
+.play-icon svg {
+  width: 34px;
+  height: 34px;
+  fill: var(--space);
+  margin-left: 4px;
+}
+
+.step-video:hover .play-icon,
+.step-video:focus-visible .play-icon {
+  scale: 1.1;
+}
+
+.step-video:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 3px;
 }
 
 .step-cover.placeholder {
@@ -367,16 +496,16 @@ h1, h2, h3 {
 }
 
 .step h3 {
-  font-size: 1.5rem;
-  line-height: 1;
+  font-size: 2rem;
+  line-height: 1.05;
   color: var(--glow);
-  margin: 6px 0 16px;
+  margin: 6px 0 20px;
 }
 
 .step-files {
   display: flex;
-  gap: 8px;
-  margin-top: auto;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .file-button {
@@ -439,8 +568,8 @@ a.file-button:hover {
     gap: 24px;
   }
 
-  .steps {
-    grid-template-columns: repeat(2, 1fr);
+  .step {
+    --channel: 72px;
   }
 }
 
@@ -457,8 +586,36 @@ a.file-button:hover {
     margin-bottom: 24px;
   }
 
-  .steps {
-    grid-template-columns: 1fr;
+  /* Phones: the constellation runs down a narrow channel on the left. */
+  .step,
+  .step.flip {
+    --channel: 44px;
+    grid-template-columns: var(--channel) minmax(0, 1fr);
+    grid-template-areas: 'channel cover' 'channel body';
+    row-gap: 18px;
+    padding: 28px 0;
+  }
+
+  .step.flip .step-body {
+    text-align: left;
+  }
+
+  .step.flip .step-files {
+    justify-content: flex-start;
+  }
+
+  .step-channel {
+    grid-row: 1 / span 2;
+  }
+
+  .step-star {
+    left: calc(10px + var(--star-x) * 24px);
+    width: 20px;
+    height: 20px;
+  }
+
+  .step h3 {
+    font-size: 1.6rem;
   }
 
   .navbar nav {
