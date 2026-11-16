@@ -4,7 +4,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 // e.g. needfinding.pdf, needfinding.pptx and needfinding-cover.jpg.
 // Missing files show as disabled buttons / a placeholder cover.
 const DIR = '../../assets/process/'
-const FILES = import.meta.glob<string>('../../assets/process/*.{pdf,pptx,mp4,jpg,jpeg,png,webp}', {
+const FILES = import.meta.glob<string>('../../assets/process/*.{pdf,pptx,xlsx,mp4,jpg,jpeg,png,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -21,7 +21,7 @@ function coverUrl(slug: string) {
   }
 }
 
-type Ext = 'pdf' | 'pptx' | 'video' | 'mp4' | 'readme' | 'prototype'
+type Ext = 'pdf' | 'pptx' | 'xlsx' | 'video' | 'mp4' | 'readme' | 'prototype'
 
 interface Step {
   number: string // CS147 assignment number, e.g. 'A1'
@@ -34,12 +34,12 @@ interface Step {
   hasReadme?: boolean // show a README button (local file: <slug>-readme.pdf)
   hasPrototype?: boolean // show a PROTOTYPE button (e.g. a Figma link)
   youtubeId?: string // play this YouTube video in place of the cover image
+  formats?: Ext[] // replaces the default PDF / PPTX buttons, e.g. ['pdf', 'xlsx']
 }
 
 function stepExts(step: Step): Ext[] {
   return [
-    'pdf',
-    'pptx',
+    ...(step.formats ?? (['pdf', 'pptx'] as const)),
     ...(step.hasVideo ? (['video'] as const) : []),
     ...(step.hasMp4 ? (['mp4'] as const) : []),
     ...(step.hasReadme ? (['readme'] as const) : []),
@@ -104,7 +104,12 @@ const STEPS: Step[] = [
     },
   },
   { number: 'A8', slug: 'hifi-prototype', title: 'High-fi Prototype' },
-  { number: 'A9', slug: 'heuristic-evaluation', title: 'Heuristic Evaluation' },
+  {
+    number: 'A9',
+    slug: 'heuristic-evaluation',
+    title: 'Heuristic Evaluation',
+    formats: ['pdf', 'xlsx'],
+  },
   { number: 'A10', slug: 'poster-pitch-demo', title: 'Poster, Pitch, & Demo', hasVideo: true },
   { number: 'A11', slug: 'final-report', title: 'Final Report' },
 ]
@@ -228,8 +233,12 @@ export default function Process() {
                         className="file-button"
                         target="_blank"
                         rel="noreferrer"
-                        // Save the video instead of playing it in a new tab.
-                        download={ext === 'mp4' && !link ? `Sonderly ${step.title}.mp4` : undefined}
+                        // Save videos and spreadsheets instead of opening them in a new tab.
+                        download={
+                          (ext === 'mp4' || ext === 'xlsx') && !link
+                            ? `Sonderly ${step.title}.${ext}`
+                            : undefined
+                        }
                       >
                         {ext.toUpperCase()} {link ? '↗' : '↓'}
                       </a>
