@@ -103,13 +103,13 @@ const STEPS: Step[] = [
       prototype:'https://www.figma.com/design/JIE7hMaGvJvHqJe1VoXkyy/CS147-Medium-Fi-Prototype?node-id=0-1&t=cnF7jqM5Grl4dScI-1',
     },
   },
-  { number: 'A8', slug: 'hifi-prototype', title: 'High-fi Prototype' },
   {
-    number: 'A9',
+    number: 'A7',
     slug: 'heuristic-evaluation',
     title: 'Heuristic Evaluation',
     formats: ['pdf', 'xlsx'],
   },
+  { number: 'A8', slug: 'hifi-prototype', title: 'High-fi Prototype' },
   { number: 'A10', slug: 'poster-pitch-demo', title: 'Poster, Pitch, & Demo', hasVideo: true },
   { number: 'A11', slug: 'final-report', title: 'Final Report' },
 ]
