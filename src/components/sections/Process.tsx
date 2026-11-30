@@ -67,7 +67,6 @@ const STEPS: Step[] = [
     slug: 'pov',
     title: 'POVs & Experience Prototypes',
     links: {
-      pdf: 'https://drive.google.com/file/d/1GbBR3A6fzEj5cM9_y4UnO_1dpp6q5vcy/view?usp=drive_link',
       pptx: 'https://docs.google.com/presentation/d/1FBfma_4FQz5zdJOtVMU514Jhi0imPPFJ/edit?usp=drive_link&ouid=102753325920111179025&rtpof=true&sd=true',
     },
   },

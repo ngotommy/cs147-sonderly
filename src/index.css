@@ -2,6 +2,7 @@
   --nav-height: 64px;
   --content-width: 1120px;
   --gutter: clamp(16px, 4vw, 48px);
+  --landscape-height: clamp(160px, 32vw, 340px);
 
   /* Palette: Sonderly brand */
   --space: #2d1628;     /* Plum: main background */
@@ -170,7 +171,7 @@ h1, h2, h3 {
   position: absolute;
   inset: auto 0 0 0;
   width: 100%;
-  height: clamp(160px, 32vw, 340px);
+  height: var(--landscape-height);
   display: block;
 }
 
@@ -536,7 +537,7 @@ a.file-button:hover {
   --far: var(--nebula);
   --mid: var(--nebula);
   --near: var(--space);
-  padding-bottom: clamp(200px, 30vw, 360px);
+  padding-bottom: calc(var(--landscape-height) + 48px);
   background: var(--glow);
   color: var(--space);
   overflow: hidden;
@@ -574,16 +575,32 @@ a.file-button:hover {
 }
 
 @media (max-width: 560px) {
+  /* Hero and CTA keep their own bottom padding so the mountains stay clear
+     of the text and buttons. */
   .band {
     padding-top: 72px;
+  }
+
+  .band:not(.hero):not(.cta) {
     padding-bottom: 72px;
   }
 
+  .hero {
+    min-height: 100svh;
+    padding-top: calc(var(--nav-height) + 48px);
+    padding-bottom: calc(var(--landscape-height) + 32px);
+  }
+
   .hero-logo {
-    position: static;
-    display: block;
-    width: 96px;
-    margin-bottom: 24px;
+    display: none;
+  }
+
+  .cta {
+    padding-bottom: calc(var(--landscape-height) + 40px);
+  }
+
+  .lead {
+    font-size: 1.05rem;
   }
 
   /* Phones: the constellation runs down a narrow channel on the left. */
