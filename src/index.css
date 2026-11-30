@@ -625,8 +625,9 @@ a.file-button:hover {
     justify-content: flex-start;
   }
 
+  /* Only span the cover's row so the star centres on the image. */
   .step-channel {
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 
   .step-star {
