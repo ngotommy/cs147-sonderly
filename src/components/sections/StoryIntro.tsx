@@ -38,7 +38,7 @@ export default function StoryIntro() {
           io.disconnect()
         }
       },
-      { threshold: 0.35 },
+      { rootMargin: '0px 0px -30% 0px' },
     )
     io.observe(el)
     return () => io.disconnect()

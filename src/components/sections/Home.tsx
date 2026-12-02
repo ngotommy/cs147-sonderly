@@ -1,5 +1,4 @@
 import { Play } from 'lucide-react'
-import logo from '../../assets/sonderly-logo.png'
 import StarIcon from '../StarIcon.tsx'
 import { useOpenStory } from '../Story.tsx'
 
@@ -65,7 +64,6 @@ export default function Home() {
   return (
     <section id="home" className="band hero" data-scene="home">
       <div className="hero-text">
-        <img src={logo} alt="" className="hero-logo" />
         <p className="caption">CS147 · Stanford</p>
         <h1>Sonderly</h1>
         <p className="hero-tagline">Wander into other people’s stories.</p>

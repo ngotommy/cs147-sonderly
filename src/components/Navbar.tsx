@@ -26,7 +26,8 @@ export default function Navbar() {
     <header className="navbar">
       <a href="#home" className="brand">
         <img src={logo} alt="" width={32} height={32} />
-        <span>Sonderly</span>
+        {/* The wordmark, underlined in blush. */}
+        <span className="brand-word">Sonderly</span>
       </a>
       <nav>
         {SECTIONS.map(({ id, label }) => (

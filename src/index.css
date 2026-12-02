@@ -282,6 +282,21 @@ button {
   text-decoration: none;
 }
 
+.brand-word {
+  position: relative;
+}
+
+.brand-word::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--blush);
+}
+
 .navbar nav {
   display: flex;
   gap: clamp(16px, 3vw, 32px);
@@ -309,7 +324,31 @@ button {
 /* Sections: content capped at --content-width, generous space between */
 .band {
   position: relative;
-  padding: var(--section-space) max(var(--gutter), (100% - var(--content-width)) / 2) 0;
+  padding: var(--section-space) max(var(--gutter), (100% - var(--content-width)) / 2);
+}
+
+/* Each screen gets the whole viewport to itself, content centred, so the
+   next section never peeks in while you're looking at this one. (Process is
+   a long scroll, so it just gets the padding.) */
+.hero,
+.intro,
+.how,
+.topics-band,
+.team,
+.cta,
+.leo {
+  min-height: 100svh;
+}
+
+.how,
+.topics-band {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.intro {
+  align-content: center;
 }
 
 .band h2 {
@@ -486,9 +525,7 @@ button {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-xxl);
-  min-height: min(100svh, 920px);
   padding-top: calc(var(--nav-height) + var(--space-xxl));
-  padding-bottom: var(--space-xxl);
 }
 
 .hero-text {
@@ -503,16 +540,9 @@ button {
 .hero-text > :nth-child(2) { animation-delay: 0.1s; }
 .hero-text > :nth-child(3) { animation-delay: 0.2s; }
 .hero-text > :nth-child(4) { animation-delay: 0.3s; }
-.hero-text > :nth-child(5) { animation-delay: 0.4s; }
-
-.hero-logo {
-  width: 96px;
-  height: 96px;
-  margin-bottom: var(--space-lg);
-}
 
 .hero h1 {
-  font-size: clamp(40px, 6vw, 72px);
+  font-size: clamp(60px, 8vw, 96px);
   line-height: 1.1;
   margin: var(--space-xs) 0 var(--space-sm);
 }
@@ -698,6 +728,9 @@ button {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  /* Opaque: the card colour as it looks over the plum sky, so the glows and
+     stars don't show through. */
+  background: #634158;
 }
 
 .how-step p {
@@ -753,8 +786,6 @@ button {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: 100svh;
-  padding-bottom: var(--section-space);
 }
 
 .team-grid {
@@ -926,9 +957,10 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: var(--space-xl);
   margin-top: var(--section-space);
-  padding: var(--space-xxl) 0;
+  padding: var(--section-space) 0;
   text-align: center;
   overflow: clip; /* the zoomed-in start would otherwise spill off screen */
 }
@@ -1153,6 +1185,11 @@ button {
   border-radius: var(--radius-md);
 }
 
+/* Shown whole, letterboxed on a background that matches the image. */
+.step-cover.contain {
+  object-fit: contain;
+}
+
 .step-video {
   aspect-ratio: 16 / 9;
   border: none;
@@ -1221,8 +1258,13 @@ a.file-button:hover { opacity: 0.8; }
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-end;
   gap: var(--space-md);
-  padding-bottom: var(--section-space);
+  /* The last screen shares the viewport with the footer. The content sits
+     a little below centre (the gap to the footer is about a sixth of the screen)
+     so the buttons aren't far from the footer. */
+  min-height: calc(100svh - 72px);
+  padding-bottom: clamp(48px, 14svh, 140px);
   text-align: center;
 }
 
@@ -1590,9 +1632,21 @@ a.file-button:hover { opacity: 0.8; }
     grid-template-columns: 1fr;
   }
 
+  :root {
+    --section-space: 112px;
+  }
+
   .hero {
-    min-height: auto;
-    gap: var(--space-lg);
+    gap: 64px; /* a little more room above the constellation */
+  }
+
+  /* Phones and tablets: the paragraph is just there, no sentence-by-sentence
+     fade (the star, title and galaxy still fade in). */
+  .intro-paragraph .intro-in,
+  .intro-text > p.intro-in {
+    opacity: 1;
+    translate: 0 0;
+    transition: none;
   }
 
   .how-steps {
@@ -1602,16 +1656,36 @@ a.file-button:hover { opacity: 0.8; }
   .step {
     --channel: 72px;
   }
+
+  /* On phones the sections are short, so the per-scene glows would keep
+     sliding around. Hold the home layout for the whole page instead, with
+     no darkening on scroll, and size the sky to the largest
+     viewport so it doesn't jump when the address bar shows or hides. */
+  .sky {
+    inset: auto;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100lvh;
+  }
+
+  .sky .glow {
+    transition: none;
+  }
+
+  .sky-dark {
+    display: none;
+  }
+
+  .sky[data-scene] .glow-blush { --x: 95%; --y: 88%; --s: 1; --o: 1; }
+  .sky[data-scene] .glow-dusk { --x: 5%; --y: 12%; --s: 1; --o: 1; }
+  .sky[data-scene] .glow-navy-a { --x: 95%; --y: 10%; --s: 1; --o: 1; }
+  .sky[data-scene] .glow-navy-b { --x: 5%; --y: 90%; --s: 1; --o: 1; }
 }
 
 @media (max-width: 560px) {
   :root {
     --gutter: 16px;
-  }
-
-  .hero-logo {
-    width: 72px;
-    height: 72px;
   }
 
   .hero-sky {
@@ -1688,7 +1762,7 @@ a.file-button:hover { opacity: 0.8; }
     font-size: 14px;
   }
 
-  .brand span {
+  .brand-word {
     display: none;
   }
 }

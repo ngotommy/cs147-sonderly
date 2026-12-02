@@ -38,6 +38,10 @@ interface Step {
   hasPrototype?: boolean // show a PROTOTYPE button (e.g. a Figma link)
   youtubeId?: string // play this YouTube video in place of the cover image
   formats?: Ext[] // replaces the default PDF / PPTX buttons, e.g. ['pdf', 'xlsx']
+  // Show the whole cover instead of cropping it to the frame, on this
+  // background colour (match the image's edges), e.g. for wide screenshots
+  // whose text would otherwise be cut off.
+  coverFit?: { background: string }
 }
 
 function stepExts(step: Step): Ext[] {
@@ -122,6 +126,7 @@ const STEPS: Step[] = [
       'Our first clickable prototype in Figma, with the sky, the stars and the story flows in place.',
     hasReadme: true,
     hasPrototype: true,
+    coverFit: { background: '#ffffff' },
     links: {
       prototype:'https://www.figma.com/design/JIE7hMaGvJvHqJe1VoXkyy/CS147-Medium-Fi-Prototype?node-id=0-1&t=cnF7jqM5Grl4dScI-1',
     },
@@ -140,6 +145,7 @@ const STEPS: Step[] = [
     title: 'High-fi Prototype',
     blurb:
       'The working app, built with Expo, reworked using what the heuristic evaluation turned up.',
+    coverFit: { background: '#000000' },
   },
   {
     number: 'A10',
@@ -218,7 +224,7 @@ function Leo() {
           io.disconnect()
         }
       },
-      { threshold: 0.45 },
+      { rootMargin: '0px 0px -50% 0px' },
     )
     io.observe(el)
     return () => io.disconnect()
@@ -438,7 +444,12 @@ export default function Process() {
               {step.youtubeId ? (
                 <VideoCover id={step.youtubeId} cover={coverUrl(step.slug)} title={step.title} />
               ) : coverUrl(step.slug) ? (
-                <img src={coverUrl(step.slug)} alt="" className="step-cover" />
+                <img
+                  src={coverUrl(step.slug)}
+                  alt=""
+                  className={step.coverFit ? 'step-cover contain' : 'step-cover'}
+                  style={step.coverFit}
+                />
               ) : (
                 <div className="step-cover placeholder" aria-hidden="true">
                   {step.number}
