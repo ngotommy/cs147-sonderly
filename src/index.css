@@ -1,23 +1,52 @@
+/* Design tokens from the Sonderly app (src/constants/*.ts in the app repo).
+   Dark only, one typeface (Montserrat 400/500/600), no new hues. */
 :root {
+  /* Primary */
+  --daffodil: #ffd43b;   /* stars, highlights, active */
+  --plum: #2d1628;       /* the night sky */
+  --blush: #fa8b99;      /* the main action */
+  --dusk: #75506f;       /* glows, dialogs */
+
+  /* Neutral */
+  --white: #ffffff;
+  --space-gray: #1d1c1c;
+
+  /* Derived, as used in the app */
+  --muted-text: rgba(255, 255, 255, 0.7);
+  --caption: rgba(255, 255, 255, 0.75);
+  --card: rgba(117, 80, 111, 0.75);
+  --scrim: rgba(12, 6, 12, 0.66);
+  --track: rgba(255, 255, 255, 0.25);
+
+  /* 4-point spacing scale */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-full: 999px;
+
   --nav-height: 64px;
   --content-width: 1120px;
   --gutter: clamp(16px, 4vw, 48px);
-  --landscape-height: clamp(160px, 32vw, 340px);
+  --section-space: clamp(72px, 10vw, 128px);
 
-  /* Palette: Sonderly brand */
-  --space: #2d1628;     /* Plum: main background */
-  --nebula: #75506f;    /* Dusk: lighter purple surfaces and borders */
-  --glow: #fa8b99;      /* Blush: pink highlight */
-  --stardust: #f8eef1;  /* warm off-white text and light bands */
-  --dusk: color-mix(in srgb, var(--nebula) 55%, var(--space));
+  /* Motion, from the app's StorySky and FadeView */
+  --draw-ms: 2.4s;
+  --fade-ms: 200ms;
 
-  --font-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --font-brand: 'Fraunces', Georgia, serif;
-
-  font-family: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  line-height: 1.6;
-  color: var(--stardust);
-  background: var(--space);
+  color-scheme: dark;
+  font-family: 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: -0.022em;
+  color: var(--white);
+  background: var(--plum);
 }
 
 * {
@@ -28,37 +57,206 @@ html {
   scroll-behavior: smooth;
 }
 
+/* No body background: the page color lives on html, so the fixed sky
+   (z-index -1) shows through every section. */
 body {
   margin: 0;
-  background: var(--space);
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-  font-weight: 800;
-  line-height: 0.95;
-  text-transform: uppercase;
+h1, h2, h3, p, figure {
   margin: 0;
+}
+
+h1, h2 {
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+
+h3 {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+}
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
 }
 
 ::selection {
-  background: var(--glow);
-  color: var(--space);
+  background: var(--daffodil);
+  color: var(--plum);
 }
 
-.eyebrow {
-  margin: 0 0 16px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--glow);
+:focus-visible {
+  outline: 2px solid var(--daffodil);
+  outline-offset: 3px;
+}
+
+.caption {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--caption);
+}
+
+.muted {
+  color: var(--muted-text);
 }
 
 .lead {
-  font-size: 1.15rem;
-  max-width: 560px;
-  margin: 0;
+  max-width: 600px;
+  font-size: 20px;
+  line-height: 28px;
+}
+
+/* The sky: plum with four soft glows (dusk, blush and two faint navy), fixed
+   behind the whole page. Each section has its own arrangement (data-scene,
+   see Sky.tsx): the glows glide slowly to it as you scroll. Sizes are in vmin
+   so they stay round. */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background-color: var(--plum);
+}
+
+.glow {
+  --x: 50%;
+  --y: 50%;
+  --s: 1;
+  --o: 1;
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  scale: var(--s);
+  opacity: var(--o);
+  transition: left 6s ease-in-out, top 6s ease-in-out, scale 6s ease-in-out, opacity 6s ease-in-out;
+}
+
+.glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--g);
+}
+
+.glow-blush {
+  --d: 300vmin;
+  --g: radial-gradient(closest-side, rgba(250, 139, 153, 0.38) 0%, rgba(250, 139, 153, 0.304) 25%, rgba(250, 139, 153, 0.171) 50%, rgba(250, 139, 153, 0.057) 75%, transparent 100%);
+}
+
+.glow-dusk {
+  --d: 240vmin;
+  --g: radial-gradient(closest-side, rgba(117, 80, 111, 0.6) 0%, rgba(117, 80, 111, 0.48) 25%, rgba(117, 80, 111, 0.27) 50%, rgba(117, 80, 111, 0.09) 75%, transparent 100%);
+}
+
+.glow-navy-a,
+.glow-navy-b {
+  --d: 140vmin;
+  --g: radial-gradient(closest-side, rgba(23, 20, 49, 0.3) 0%, rgba(23, 20, 49, 0.21) 15%, rgba(23, 20, 49, 0.114) 40%, rgba(23, 20, 49, 0.036) 70%, transparent 100%);
+}
+
+
+
+
+/* Home: the app's own layout. Dusk top left, blush bottom right. */
+.sky[data-scene='home'] .glow-blush { --x: 95%; --y: 88%; }
+.sky[data-scene='home'] .glow-dusk { --x: 5%; --y: 12%; }
+.sky[data-scene='home'] .glow-navy-a { --x: 95%; --y: 10%; }
+.sky[data-scene='home'] .glow-navy-b { --x: 5%; --y: 90%; }
+
+/* Team: flipped. Blush rises top right, dusk settles bottom left. */
+.sky[data-scene='team'] .glow-blush { --x: 92%; --y: 8%; --s: 0.8; }
+.sky[data-scene='team'] .glow-dusk { --x: 6%; --y: 92%; }
+.sky[data-scene='team'] .glow-navy-a { --x: 8%; --y: 6%; }
+.sky[data-scene='team'] .glow-navy-b { --x: 94%; --y: 94%; }
+
+/* Every star is a story: dusk behind the galaxy, a low blush on the left. */
+.sky[data-scene='about'] .glow-blush { --x: 0%; --y: 70%; --s: 0.75; }
+.sky[data-scene='about'] .glow-dusk { --x: 80%; --y: 35%; --s: 0.8; }
+.sky[data-scene='about'] .glow-navy-a { --x: 30%; --y: 0%; --s: 1.3; }
+.sky[data-scene='about'] .glow-navy-b { --x: 100%; --y: 100%; }
+
+/* How it works: a warm horizon along the bottom, night above. */
+.sky[data-scene='how'] .glow-blush { --x: 50%; --y: 112%; --s: 0.9; }
+.sky[data-scene='how'] .glow-dusk { --x: 50%; --y: -10%; --s: 0.85; }
+.sky[data-scene='how'] .glow-navy-a { --x: 0%; --y: 40%; }
+.sky[data-scene='how'] .glow-navy-b { --x: 100%; --y: 40%; }
+
+/* Topics: blush top left over the chips, dusk bottom right. */
+.sky[data-scene='topics'] .glow-blush { --x: 8%; --y: 10%; --s: 0.7; }
+.sky[data-scene='topics'] .glow-dusk { --x: 94%; --y: 86%; }
+.sky[data-scene='topics'] .glow-navy-a { --x: 96%; --y: 6%; }
+.sky[data-scene='topics'] .glow-navy-b { --x: 4%; --y: 96%; }
+
+/* Process: deeper night for the constellation, blush only a faint edge. */
+.sky[data-scene='process'] .glow-blush { --x: 100%; --y: 50%; --s: 0.6; --o: 0.7; }
+.sky[data-scene='process'] .glow-dusk { --x: 15%; --y: 50%; --s: 0.9; }
+.sky[data-scene='process'] .glow-navy-a { --x: 60%; --y: 0%; --s: 1.5; }
+.sky[data-scene='process'] .glow-navy-b { --x: 60%; --y: 100%; --s: 1.5; }
+
+/* Night deepens as you scroll away from the constellation at the top: a
+   plum layer over the glows (under the stars) thickens with --depth, which
+   Sky.tsx sets from 0 at the top of the page to 1 at the bottom. */
+.sky-dark {
+  position: absolute;
+  inset: 0;
+  background: #1a0c17;
+  opacity: calc(var(--depth, 0) * 0.75);
+}
+
+/* Closing: the blush comes up from below, faint through the deeper night. */
+.sky[data-scene='cta'] .glow-blush { --x: 50%; --y: 100%; --s: 1.05; }
+.sky[data-scene='cta'] .glow-dusk { --x: 0%; --y: 0%; --s: 0.9; }
+.sky[data-scene='cta'] .glow-navy-a { --x: 100%; --y: 0%; }
+.sky[data-scene='cta'] .glow-navy-b { --x: 0%; --y: 100%; --s: 0.6; }
+
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sky-stars circle {
+  fill: var(--white);
+}
+
+/* Background stars twinkle between full and 25% on three rhythms. */
+.twinkle { animation: twinkle 6s ease-in-out infinite; }
+.twinkle-1 { animation-duration: 8s; }
+.twinkle-2 { animation-duration: 10s; }
+
+@keyframes twinkle {
+  50% { opacity: 0.5; }
+}
+
+/* Story stars breathe: a slow scale from 1 to 1.08. */
+.breathe { animation: breathe 6s ease-in-out infinite; }
+.breathe-1 { animation-duration: 7s; }
+.breathe-2 { animation-duration: 8s; }
+
+@keyframes breathe {
+  50% { scale: 1.04; }
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+.fade-in {
+  animation: fade var(--fade-ms) ease-out;
 }
 
 /* Navbar */
@@ -70,19 +268,17 @@ h1, h2, h3 {
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--gutter);
-  background: var(--space);
-  border-bottom: 1px solid var(--nebula);
+  background: var(--plum);
   z-index: 10;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--font-brand);
+  gap: var(--space-xs);
+  font-size: 20px;
   font-weight: 600;
-  font-size: 1.4rem;
-  color: var(--stardust);
+  color: var(--white);
   text-decoration: none;
 }
 
@@ -92,238 +288,573 @@ h1, h2, h3 {
 }
 
 .navbar nav a {
-  color: var(--stardust);
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--white);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 15px;
   font-weight: 500;
-  padding: 4px 0;
-  border-bottom: 2px solid transparent;
+  transition: opacity 0.2s, color 0.2s;
 }
 
 .navbar nav a:hover {
-  color: var(--glow);
+  opacity: 0.8;
 }
 
 .navbar nav a.active {
-  color: var(--glow);
-  border-bottom-color: var(--glow);
+  color: var(--daffodil);
 }
 
-/* Bands: full-bleed color blocks, content capped at --content-width */
+/* Sections: content capped at --content-width, generous space between */
 .band {
   position: relative;
-  padding: 96px max(var(--gutter), (100% - var(--content-width)) / 2);
+  padding: var(--section-space) max(var(--gutter), (100% - var(--content-width)) / 2) 0;
 }
 
 .band h2 {
-  font-size: clamp(2.5rem, 6vw, 4rem);
+  font-size: clamp(32px, 4.5vw, 48px);
+  line-height: 1.2;
 }
 
-/* Buttons */
+/* Buttons: pills, no shadows, borders or gradients. Pressed/hover = 0.8. */
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--space-sm);
 }
 
 .button {
-  display: inline-block;
-  padding: 12px 22px;
-  border: 2px solid var(--glow);
-  border-radius: 4px;
-  background: var(--glow);
-  color: var(--space);
-  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: none;
+  border-radius: var(--radius-full);
+  font-size: 16px;
+  line-height: 20px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  cursor: pointer;
+  transition: opacity 0.2s;
 }
 
-.button:hover {
-  background: var(--stardust);
-  border-color: var(--stardust);
+.button:hover,
+.button:active {
+  opacity: 0.8;
 }
 
-.button-outline {
-  background: transparent;
-  border-color: var(--nebula);
-  color: var(--stardust);
+.button-blush { background: var(--blush); color: var(--plum); }
+.button-daffodil { background: var(--daffodil); color: var(--plum); }
+.button-card { background: var(--card); color: var(--white); }
+
+/* The app's main action: a 64px blush circle with a white icon. */
+.main-action {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: var(--blush);
+  color: var(--white);
+  cursor: pointer;
+  transition: opacity 0.2s;
 }
 
-.button-outline:hover {
-  background: var(--nebula);
-  border-color: var(--nebula);
+.main-action:hover { opacity: 0.8; }
+.main-action svg { margin-left: 2px; }
+.main-action:has(.lucide-pause) svg { margin-left: 0; }
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--white);
+  cursor: pointer;
+  transition: opacity 0.2s, color 0.2s;
 }
 
-.button-dark {
-  background: var(--space);
-  border-color: var(--space);
-  color: var(--stardust);
+.icon-button.small {
+  width: 44px;
+  height: 44px;
 }
 
-.button-dark:hover {
-  background: var(--nebula);
-  border-color: var(--nebula);
+.icon-button:hover { opacity: 0.8; }
+.icon-button.saved { color: var(--blush); }
+
+.pill-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 52px;
+  padding: 0 var(--space-lg);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--white);
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s, color 0.2s;
 }
 
-/* Landscape illustration (colors set per band) */
-.landscape {
-  position: absolute;
-  inset: auto 0 0 0;
-  width: 100%;
-  height: var(--landscape-height);
-  display: block;
+.pill-action:hover { opacity: 0.8; }
+
+/* Selected = inverted */
+.pill-action.selected,
+.chip.selected {
+  background: var(--white);
+  color: var(--plum);
 }
 
-/* Starfield (drawn before the landscape, so mountains cover low stars) */
-.stars {
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 var(--space-sm);
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--white);
+  font-size: 16px;
+  cursor: pointer;
+  transition: opacity 0.2s, background 0.2s, color 0.2s;
+}
+
+.chip:not(.selected):hover { opacity: 0.8; }
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.text-link:hover { opacity: 0.8; }
+
+/* Card: translucent dusk, no border, no shadow */
+.card {
+  padding: var(--space-lg) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--card);
+}
+
+.prompt-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.prompt-text {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 400;
+}
+
+/* Star labels, as under each star in the app */
+.star-label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--white);
+  opacity: 0.85;
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  white-space: nowrap;
+}
+
+/* Hero */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xxl);
+  min-height: min(100svh, 920px);
+  padding-top: calc(var(--nav-height) + var(--space-xxl));
+  padding-bottom: var(--space-xxl);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.hero-text > * {
+  animation: fade 1.4s ease-out both;
+}
+.hero-text > :nth-child(2) { animation-delay: 0.1s; }
+.hero-text > :nth-child(3) { animation-delay: 0.2s; }
+.hero-text > :nth-child(4) { animation-delay: 0.3s; }
+.hero-text > :nth-child(5) { animation-delay: 0.4s; }
+
+.hero-logo {
+  width: 96px;
+  height: 96px;
+  margin-bottom: var(--space-lg);
+}
+
+.hero h1 {
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: 1.1;
+  margin: var(--space-xs) 0 var(--space-sm);
+}
+
+.hero-tagline {
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--muted-text);
+  margin-bottom: var(--space-xl);
+}
+
+.hero-sky {
+  position: relative;
+  height: clamp(320px, 38vw, 460px);
+  animation: fade 1.6s ease-out 0.4s both;
+}
+
+.constellation-lines {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
-.stars circle {
-  fill: var(--stardust);
-  opacity: 0.75;
+/* Constellations: 1px white lines, round caps, 30%, drawn in over 1.4s */
+.constellation-lines line {
+  stroke: var(--white);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw var(--draw-ms) ease-out forwards;
 }
 
-.stars .twinkle {
-  animation: twinkle 4s ease-in-out infinite;
-}
-
-@keyframes twinkle {
-  50% { opacity: 0.2; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .stars .twinkle,
-  .step-star svg { animation: none; }
-}
-
-.landscape .far { fill: var(--far); }
-.landscape .mid { fill: var(--mid); }
-.landscape .near { fill: var(--near); }
-
-/* Home */
-.hero {
-  --far: var(--nebula);
-  --mid: var(--dusk);
-  --near: var(--space);
-  min-height: min(100vh, 900px);
-  padding-top: calc(var(--nav-height) + 72px);
-  padding-bottom: clamp(200px, 34vw, 380px);
-  background: var(--space);
-  overflow: hidden;
-}
-
-.hero-text {
-  position: relative;
-  z-index: 1;
-  max-width: 640px;
-}
-
-.hero h1 {
-  font-family: var(--font-brand);
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: -0.02em;
-  line-height: 1;
-  font-size: clamp(4rem, 12vw, 8rem);
-  color: var(--stardust);
-  margin-bottom: 20px;
-}
-
-.tagline {
-  max-width: 420px;
-  margin: 0 0 28px;
-  color: var(--stardust);
-}
-
-.hero-logo {
+.sky-story {
+  --size: 44px;
   position: absolute;
-  top: calc(var(--nav-height) + 64px);
-  right: max(var(--gutter), (100% - var(--content-width)) / 2);
-  width: clamp(120px, 22vw, 260px);
-  height: auto;
-}
-
-/* About: statement + team */
-.statement {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 48px;
-  background: var(--nebula);
+  gap: var(--space-xxs);
+  translate: -50% calc(var(--size) / -2);
+  color: var(--daffodil);
 }
 
-.statement .eyebrow {
-  color: var(--stardust);
-  opacity: 0.8;
+.sky-story svg {
+  width: var(--size);
+  height: var(--size);
 }
 
+.sky-story.main {
+  --size: clamp(120px, 14vw, 168px);
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+/* Hover: the star wiggles a little and shines brighter, inviting a click.
+   The wiggle repeats with a pause so it never turns frantic. */
+.sky-story.main svg {
+  transition: filter 0.4s ease-out;
+}
+
+.sky-story.main:hover svg,
+.sky-story.main:focus-visible svg {
+  animation: breathe 6s ease-in-out infinite, wiggle 1.8s ease-in-out infinite;
+  filter: brightness(1.12) drop-shadow(0 0 14px rgba(255, 212, 59, 0.55));
+}
+
+.sky-story.main:active svg {
+  scale: 0.95;
+}
+
+@keyframes wiggle {
+  0%, 55%, 100% { rotate: 0deg; }
+  10% { rotate: -7deg; }
+  22% { rotate: 6deg; }
+  34% { rotate: -4deg; }
+  45% { rotate: 2deg; }
+}
+
+.sky-story.main .star-label {
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 1;
+}
+
+/* Every star is a story (StoryIntro.tsx): the star, the title and the
+   paragraph, with the galaxy beside it. When the section comes into view,
+   each piece fades in at its own --delay, sentence by sentence. */
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-xxl);
+}
+
+.intro-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+/* The star sits on the same line as the heading. */
+.intro-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.intro-star {
+  flex: none;
+  margin-left: -8px;
+  color: var(--daffodil);
+}
+
+.intro-star svg {
+  display: block;
+  width: clamp(48px, 5vw, 64px);
+  height: clamp(48px, 5vw, 64px);
+}
+
+.intro em {
+  font-style: normal;
+  font-weight: 600;
+  color: var(--white);
+}
+
+.intro-in {
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 0.7s ease-out var(--delay), translate 0.7s ease-out var(--delay);
+}
+
+.intro.shown .intro-in {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.intro-galaxy {
+  display: grid;
+  place-items: center;
+  scale: 0.9;
+  transition: opacity 1.2s ease-out var(--delay), scale 1.2s ease-out var(--delay);
+}
+
+.intro.shown .intro-galaxy {
+  scale: 1;
+}
+
+/* The galaxy art is drawn tall; lay it on its side. The frame has the
+   rotated shape (990 x 600) so the layout matches what you see. */
+.galaxy-frame {
+  position: relative;
+  width: min(360px, 90%);
+  aspect-ratio: 990 / 600;
+}
+
+.galaxy-img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 60.6%; /* = the frame's height, since the image is turned */
+  height: auto;
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
+/* How it works */
+.how-steps {
+  list-style: none;
+  padding: 0;
+  margin: var(--space-xl) 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.how-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.how-step p {
+  color: var(--muted-text);
+}
+
+.icon-circle {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-xs);
+  border-radius: 50%;
+  background: var(--card);
+}
+
+/* Topics */
+.topics-band .lead {
+  margin-top: var(--space-sm);
+}
+
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-width: 600px;
+  margin-top: var(--space-xl);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.topics .prompt-card {
+  min-height: 168px;
+}
+
+.topics .prompt-text {
+  flex: 1;
+}
+
+.topics-hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+/* Team: at least a full screen tall with the content centred, so when it's
+   in view nothing from the next section (like its star) peeks in. */
 .team {
-  background: var(--stardust);
-  color: var(--space);
-}
-
-.team h2 {
-  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding-bottom: var(--section-space);
 }
 
 .team-grid {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: var(--space-xl) 0 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 24px;
+  gap: var(--space-md);
 }
 
-.team-card h3 {
-  font-size: 1.5rem;
-  margin: 16px 0 4px;
+.team-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xxs);
+  text-align: center;
 }
 
-.team-card span {
-  color: var(--nebula);
-  font-size: 0.9rem;
+/* Hover: the card lifts a little and sparkles drift out of the photo.
+   Once revealed, swap the slow reveal transition for the hover one. */
+.team-card[data-reveal][data-revealed] {
+  position: relative;
+  transition: translate 0.6s ease-out, background 0.6s ease-out;
+  transition-delay: 0s;
 }
 
-.tile {
+.team-card:hover {
+  z-index: 1;
+  translate: 0 -4px;
+  background: rgba(117, 80, 111, 0.9);
+}
+
+.avatar-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.sparkles {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.sparkle {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  color: var(--daffodil);
+  opacity: 0;
+  filter: drop-shadow(0 0 4px rgba(255, 212, 59, 0.8));
+}
+
+.sparkle svg {
   display: block;
   width: 100%;
-  aspect-ratio: 1;
+  height: 100%;
+}
+
+.team-card:hover .sparkle {
+  animation: sparkle-burst 2s ease-out var(--delay) both;
+}
+
+@keyframes sparkle-burst {
+  0% { opacity: 0; translate: 0 0; scale: 0.2; rotate: 0deg; }
+  25% { opacity: 1; }
+  70% { opacity: 1; scale: 1; }
+  100% { opacity: 0; translate: var(--x) var(--y); scale: 0.6; rotate: 90deg; }
+}
+
+.avatar {
+  width: 128px;
+  height: 128px;
+  margin-bottom: var(--space-sm);
+  border-radius: 50%;
   object-fit: cover;
-  border-radius: 8px;
 }
 
-.tile-bg { fill: var(--tile-bg); }
-.tile-sun { fill: var(--tile-sun); }
-.tile-hill { fill: var(--tile-hill); }
-.tile-ground { fill: var(--tile-ground); }
-
-.tile-initials {
-  fill: var(--space);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 40px;
+.avatar-initials {
+  display: grid;
+  place-items: center;
+  background: var(--dusk);
+  font-size: 32px;
+  font-weight: 500;
 }
 
-.tile-0 { --tile-bg: var(--glow); --tile-sun: var(--stardust); --tile-hill: var(--nebula); --tile-ground: var(--space); }
-.tile-1 { --tile-bg: var(--nebula); --tile-sun: var(--glow); --tile-hill: var(--dusk); --tile-ground: var(--space); }
-.tile-2 { --tile-bg: var(--space); --tile-sun: var(--glow); --tile-hill: var(--nebula); --tile-ground: var(--dusk); }
-.tile-3 { --tile-bg: var(--dusk); --tile-sun: var(--stardust); --tile-hill: var(--nebula); --tile-ground: var(--space); }
-
-/* Process */
-.process {
-  background: var(--space);
-}
-
+/* Process: a constellation of assignments. Each one is a star in a channel
+   between its cover and its text; rows alternate sides. */
 .process .lead {
-  margin-top: 16px;
-  color: var(--stardust);
-  opacity: 0.8;
+  margin-top: var(--space-sm);
+}
+
+.steps-wrap {
+  position: relative;
+  margin-top: var(--space-xxl);
 }
 
 .steps {
@@ -331,16 +862,8 @@ h1, h2, h3 {
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 0;
 }
 
-.steps-wrap {
-  position: relative;
-  margin-top: 48px;
-}
-
-/* Constellation: each assignment is a star in a channel between its cover and
-   its text; rows alternate sides and a line joins the stars in order. */
 .step {
   --channel: 140px;
   display: grid;
@@ -363,13 +886,211 @@ h1, h2, h3 {
 .step-cover { grid-area: cover; }
 .step-body { grid-area: body; }
 
-.step.flip .step-body {
-  text-align: right;
+.step.flip .step-body { text-align: right; }
+.step.flip .step-blurb {
+  max-width: 460px;
+  margin: calc(var(--space-xs) * -1) 0 var(--space-md);
+  color: var(--muted-text);
 }
 
-.step.flip .step-files {
-  justify-content: flex-end;
+.step.flip .step-blurb {
+  margin-left: auto;
 }
+
+/* Arriving from the Leo view: the step's star swells and its cover gets
+   a daffodil outline for a few seconds. */
+.step[data-focus] .step-star svg {
+  scale: 1.5;
+  opacity: 1;
+  transition: scale 0.8s ease-out;
+}
+
+.step .step-cover {
+  outline: 2px solid transparent;
+  outline-offset: 6px;
+  transition: outline-color 0.8s ease-out;
+}
+
+.step[data-focus] .step-cover {
+  outline-color: var(--daffodil);
+}
+
+/* Leo: the closing zoom-out. The view starts close in on the last
+   assignment's star and pulls back over about three seconds; its own
+   starfield, in two depths, spreads out with it (near stars faster), so it
+   feels like the camera moving away. Then the line traces the assignments
+   in order. */
+.leo {
+  --zoom-ease: cubic-bezier(0.16, 0.6, 0.2, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xl);
+  margin-top: var(--section-space);
+  padding: var(--space-xxl) 0;
+  text-align: center;
+  overflow: clip; /* the zoomed-in start would otherwise spill off screen */
+}
+
+.leo-field {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.leo-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: var(--white);
+  opacity: 0;
+  transform-origin: var(--zoom-x) var(--zoom-y);
+  transition: scale 3s var(--zoom-ease), opacity 1.6s ease-out;
+}
+
+.leo-layer.far { scale: 2.2; }
+.leo-layer.near { scale: 4.5; }
+
+.leo.shown .leo-layer {
+  scale: 1;
+  opacity: 1;
+}
+
+.leo-text {
+  position: relative;
+  opacity: 0;
+  translate: 0 8px;
+  transition: opacity 1.2s ease-out 2.2s, translate 1.2s ease-out 2.2s;
+}
+
+.leo-text h3 {
+  font-size: clamp(28px, 3.5vw, 40px);
+  line-height: 1.2;
+  font-weight: 500;
+  margin-bottom: var(--space-sm);
+}
+
+.leo-sky {
+  position: relative;
+  width: min(640px, 100%);
+  aspect-ratio: 5 / 4;
+  opacity: 0;
+  scale: 3.2;
+  transform-origin: var(--zoom-x) var(--zoom-y);
+  transition: scale 3s var(--zoom-ease), opacity 0.8s ease-out;
+}
+
+.leo.shown .leo-text,
+.leo.shown .leo-sky {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.leo.shown .leo-sky {
+  scale: 1;
+}
+
+.leo-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.leo-lines line {
+  stroke: var(--white);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.3;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.leo.shown .leo-lines line {
+  animation: draw 0.6s ease-in-out var(--delay) forwards;
+}
+
+.leo-star {
+  --size: 44px;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--daffodil);
+  translate: -50% calc(var(--size) / -2);
+  cursor: pointer;
+}
+
+.leo-star svg {
+  width: var(--size);
+  height: var(--size);
+  transition: filter 0.4s ease-out;
+}
+
+.leo-star:hover,
+.leo-star:focus-visible {
+  z-index: 3; /* keep its label above neighbouring stars */
+}
+
+.leo-star:hover svg,
+.leo-star:focus-visible svg {
+  filter: brightness(1.12) drop-shadow(0 0 10px rgba(255, 212, 59, 0.55));
+}
+
+.leo-tip {
+  position: absolute;
+  bottom: calc(100% + var(--space-xxs));
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--dusk);
+  color: var(--white);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease-out, translate 0.3s ease-out;
+}
+
+/* Stars near the right edge open their label to the left. */
+.leo-star:nth-of-type(1) .leo-tip,
+.leo-star:nth-of-type(2) .leo-tip {
+  left: auto;
+  right: -8px;
+  translate: 0 4px;
+}
+
+.leo-tip .caption {
+  font-weight: 400;
+}
+
+.leo-star:hover .leo-tip,
+.leo-star:focus-visible .leo-tip {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+.leo-star:nth-of-type(1):hover .leo-tip,
+.leo-star:nth-of-type(2):hover .leo-tip,
+.leo-star:nth-of-type(1):focus-visible .leo-tip,
+.leo-star:nth-of-type(2):focus-visible .leo-tip {
+  translate: 0 0;
+}
+
+.step-files { justify-content: flex-end; }
 
 .step-channel {
   grid-area: channel;
@@ -381,32 +1102,24 @@ h1, h2, h3 {
   position: absolute;
   top: 50%;
   left: calc(var(--star-x) * 100%);
-  width: 26px;
-  height: 26px;
+  width: 44px;
+  height: 44px;
   translate: -50% -50%;
   z-index: 1;
+  color: var(--daffodil);
 }
 
 .step-star svg {
   width: 100%;
   height: 100%;
   overflow: visible;
-  fill: var(--glow);
-  filter: drop-shadow(0 0 6px var(--glow));
-  transition: scale 0.3s;
+  transition: opacity 0.6s ease-out;
 }
 
-.step-star svg {
-  animation: twinkle 4s ease-in-out infinite;
-}
-
-.step:nth-child(3n) .step-star svg { animation-delay: -1.3s; }
-.step:nth-child(3n + 1) .step-star svg { animation-delay: -2.6s; }
-
-.step:hover .step-star svg {
-  scale: 1.35;
-  animation-play-state: paused;
-  opacity: 1;
+/* Stars stay dim until the constellation line reaches them. */
+.step-star:not(.lit) svg {
+  animation: none;
+  opacity: 0.3;
 }
 
 .constellation {
@@ -420,10 +1133,12 @@ h1, h2, h3 {
 
 .constellation polyline {
   fill: none;
-  stroke: var(--glow);
-  stroke-width: 1.5;
+  stroke: var(--white);
+  stroke-width: 1;
+  stroke-linecap: round;
   stroke-linejoin: round;
-  opacity: 0.45;
+  opacity: 0.3;
+  transition: stroke-dashoffset 0.3s ease-out;
 }
 
 .step-body {
@@ -435,138 +1150,453 @@ h1, h2, h3 {
   width: 100%;
   aspect-ratio: 16 / 10;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
 }
 
-/* Embedded video: same box as a cover, slightly wider to fit 16:9. */
 .step-video {
   aspect-ratio: 16 / 9;
   border: none;
   padding: 0;
   display: grid;
   place-items: center;
-  background: var(--dusk) center / cover no-repeat;
+  background: var(--card) center / cover no-repeat;
   cursor: pointer;
 }
 
-.play-icon {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--glow);
-  box-shadow: 0 0 0 8px color-mix(in srgb, var(--glow) 30%, transparent);
-  transition: scale 0.2s;
-}
-
-.play-icon svg {
-  width: 34px;
-  height: 34px;
-  fill: var(--space);
-  margin-left: 4px;
-}
-
-.step-video:hover .play-icon,
-.step-video:focus-visible .play-icon {
-  scale: 1.1;
-}
-
-.step-video:focus-visible {
-  outline: 3px solid var(--glow);
-  outline-offset: 3px;
-}
+.step-video:hover .main-action { opacity: 0.8; }
 
 .step-cover.placeholder {
   display: grid;
   place-items: center;
-  background: var(--nebula);
-  color: var(--space);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 4rem;
-  opacity: 0.6;
+  background: var(--card);
+  font-size: 40px;
+  font-weight: 500;
+  color: var(--muted-text);
 }
 
 .step-number {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1rem;
-  color: var(--glow);
-  opacity: 0.7;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--daffodil);
 }
 
 .step h3 {
-  font-size: 2rem;
-  line-height: 1.05;
-  color: var(--glow);
-  margin: 6px 0 20px;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  margin: var(--space-xxs) 0 var(--space-md);
 }
 
 .step-files {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: var(--space-xs);
 }
 
 .file-button {
-  padding: 6px 12px;
-  border: 1.5px solid var(--glow);
-  border-radius: 4px;
-  color: var(--glow);
-  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--card);
+  color: var(--white);
+  font-size: 14px;
   font-weight: 600;
-  letter-spacing: 0.04em;
   text-decoration: none;
-  transition: background 0.2s, color 0.2s;
+  transition: opacity 0.2s;
 }
 
-a.file-button:hover {
-  background: var(--glow);
-  color: var(--space);
-}
+a.file-button:hover { opacity: 0.8; }
 
 .file-button.disabled {
-  border-color: var(--nebula);
-  color: var(--nebula);
+  opacity: 0.5;
   cursor: default;
 }
 
 /* Closing call to action */
 .cta {
-  --far: var(--nebula);
-  --mid: var(--nebula);
-  --near: var(--space);
-  padding-bottom: calc(var(--landscape-height) + 48px);
-  background: var(--glow);
-  color: var(--space);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding-bottom: var(--section-space);
+  text-align: center;
 }
 
-.cta .landscape .far {
-  opacity: 0.55;
+.cta .lead {
+  margin-bottom: var(--space-md);
 }
 
-.cta h2 {
-  max-width: 720px;
-  font-size: clamp(3rem, 8vw, 5.5rem);
-  margin-bottom: 32px;
+.cta .actions {
+  justify-content: center;
+}
+
+.cta-star {
+  width: 96px;
+  height: 96px;
+  color: var(--daffodil);
 }
 
 .footer {
-  padding: 24px var(--gutter);
-  background: var(--space);
-  color: var(--stardust);
-  font-size: 0.85rem;
+  padding: var(--space-lg) var(--gutter);
   text-align: center;
-  opacity: 0.85;
+}
+
+/* Story dialog: the app's story screen, shown as a phone screen on the scrim */
+.story {
+  width: min(400px, calc(100% - 32px));
+  height: min(844px, calc(100dvh - 32px));
+  max-height: none;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background-color: var(--plum);
+  background-image:
+    radial-gradient(circle at 95% 88%, rgba(250, 139, 153, 0.32), transparent 70%),
+    radial-gradient(circle at 5% 10%, rgba(117, 80, 111, 0.55), transparent 65%);
+  color: var(--white);
+}
+
+.story[open] {
+  display: flex;
+  flex-direction: column;
+  animation: fade 0.3s ease-out;
+}
+
+.story::backdrop {
+  background: var(--scrim);
+}
+
+.story[open]::backdrop {
+  animation: fade 0.3s ease-out;
+}
+
+.story.closing,
+.story.closing::backdrop {
+  animation: fade var(--fade-ms) ease-in reverse forwards;
+}
+
+.story-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-md) var(--space-md) var(--space-sm);
+}
+
+.story-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  margin-left: -10px;
+}
+
+.story-header h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 32px;
+  line-height: 40px;
+}
+
+.back-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.back-button:hover { opacity: 0.8; }
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xxs);
+  margin: var(--space-xs) 0 var(--space-md);
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--muted-text);
+}
+
+.crumbs span {
+  color: var(--daffodil);
+}
+
+.prompt-card .answer-link {
+  min-height: 32px;
+  margin-bottom: -8px;
+  font-weight: 500;
+  color: var(--caption);
+}
+
+/* The star, or the transcript or comments in its place, crossfading. */
+.story-stage {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  margin: var(--space-sm) 0;
+}
+
+.stage-panel {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--fade-ms) ease-out, visibility 0s linear var(--fade-ms);
+}
+
+.stage-panel.shown {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fade-ms) ease-out, visibility 0s;
+}
+
+.stage-star {
+  display: grid;
+  place-items: center;
+  color: var(--daffodil);
+}
+
+.stage-star svg {
+  width: 150px;
+  height: 150px;
+}
+
+.transcript,
+.comments {
+  overflow-y: auto;
+  padding-right: var(--space-sm);
+  scrollbar-width: thin;
+  scrollbar-color: var(--white) var(--track);
+}
+
+.transcript-line {
+  display: block;
+  width: 100%;
+  padding: 0 0 var(--space-md);
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.3s ease-out;
+}
+
+.transcript-line:hover {
+  opacity: 0.8 !important;
+}
+
+.comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.comment {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.comment-avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--dusk);
+  font-weight: 600;
+}
+
+.comment-name {
+  font-weight: 600;
+}
+
+.story-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.icon-button.selected {
+  background: var(--white);
+  color: var(--plum);
+}
+
+.scrub input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.scrub input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--white) var(--progress), var(--track) var(--progress));
+}
+
+.scrub input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.scrub input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--track);
+}
+
+.scrub input::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--white);
+}
+
+.scrub input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: none;
+  border-radius: 50%;
+  background: var(--white);
+}
+
+.scrub-times {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xxl);
+  margin-top: var(--space-xs);
+}
+
+/* ±10s: a bare circular arrow with the number inside, no background */
+.skip-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--white);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.skip-button:hover { opacity: 0.8; }
+
+.skip-button span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding-top: 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+/* Scroll reveal (see useReveal.ts): a gentle fade, like screens in the app.
+   Process steps fade their cover and text, not the row, so the constellation
+   stars measure where they really are. */
+[data-reveal]:not(.step),
+.step[data-reveal] .step-cover,
+.step[data-reveal] .step-body {
+  transition: opacity 1.4s ease-out, translate 1.4s ease-out;
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+[data-reveal]:not(.step):not([data-revealed]),
+.step[data-reveal]:not([data-revealed]) .step-cover,
+.step[data-reveal]:not([data-revealed]) .step-body {
+  opacity: 0;
+  translate: 0 6px;
+}
+
+.step[data-reveal] .step-body {
+  transition-delay: 0.15s;
+}
+
+/* Reduce Motion: everything shows still, as in the app. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after,
+  .story::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .constellation-lines line,
+  .leo-lines line {
+    stroke-dashoffset: 0;
+  }
+
+  .leo-text,
+  .leo-sky,
+  .leo-layer {
+    opacity: 1;
+    scale: 1;
+    translate: none;
+  }
+
+  [data-reveal]:not(.step):not([data-revealed]),
+  .step[data-reveal]:not([data-revealed]) .step-cover,
+  .step[data-reveal]:not([data-revealed]) .step-body {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 /* Responsive */
 @media (max-width: 860px) {
-  .statement {
+  .hero,
+  .intro {
     grid-template-columns: 1fr;
-    gap: 24px;
+  }
+
+  .hero {
+    min-height: auto;
+    gap: var(--space-lg);
+  }
+
+  .how-steps {
+    grid-template-columns: 1fr;
   }
 
   .step {
@@ -576,35 +1606,45 @@ a.file-button:hover {
 
 @media (max-width: 560px) {
   :root {
-    --gutter: 24px;
-  }
-
-  /* Hero and CTA keep their own bottom padding so the mountains stay clear
-     of the text and buttons. */
-  .band {
-    padding-top: 72px;
-  }
-
-  .band:not(.hero):not(.cta) {
-    padding-bottom: 72px;
-  }
-
-  .hero {
-    min-height: 100svh;
-    padding-top: calc(var(--nav-height) + 48px);
-    padding-bottom: calc(var(--landscape-height) + 32px);
+    --gutter: 16px;
   }
 
   .hero-logo {
-    display: none;
+    width: 72px;
+    height: 72px;
   }
 
-  .cta {
-    padding-bottom: calc(var(--landscape-height) + 40px);
+  .hero-sky {
+    height: 300px;
+  }
+
+  /* "galaxy" ends its line on phones: hang the galaxy from the word's right
+     edge so it stays on screen. */
+  .intro-line.with-galaxy {
+    --galaxy-w: 190px;
+  }
+
+  .intro-galaxy {
+    left: auto;
+    right: 0;
+    translate: 0 0;
+  }
+
+  .actions .button {
+    flex: 1 1 auto;
   }
 
   .lead {
-    font-size: 1.05rem;
+    font-size: 18px;
+    line-height: 26px;
+  }
+
+  /* Phones: the story opens full screen, like the app. */
+  .story {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    border-radius: 0;
   }
 
   /* Phones: the constellation runs down a narrow channel on the left. */
@@ -617,31 +1657,35 @@ a.file-button:hover {
     padding: 28px 0;
   }
 
-  .step.flip .step-body {
-    text-align: left;
-  }
+  .step.flip .step-body { text-align: left; }
+  .step.flip .step-files { justify-content: flex-start; }
+  .step.flip .step-blurb { margin-left: 0; }
 
-  .step.flip .step-files {
-    justify-content: flex-start;
-  }
-
-  /* Only span the cover's row so the star centres on the image. */
   .step-channel {
     grid-row: 1;
   }
 
   .step-star {
     left: calc(10px + var(--star-x) * 24px);
-    width: 20px;
-    height: 20px;
+    width: 32px;
+    height: 32px;
   }
 
   .step h3 {
-    font-size: 1.6rem;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .leo-star {
+    --size: 30px;
   }
 
   .navbar nav {
     gap: 14px;
+  }
+
+  .navbar nav a {
+    font-size: 14px;
   }
 
   .brand span {
