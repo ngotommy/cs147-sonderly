@@ -23,7 +23,7 @@ function coverUrl(slug: string) {
   }
 }
 
-type Ext = 'pdf' | 'pptx' | 'xlsx' | 'video' | 'mp4' | 'readme' | 'prototype'
+type Ext = 'pdf' | 'pptx' | 'xlsx' | 'video' | 'mp4' | 'readme' | 'prototype' | 'poster' | 'slide' | 'pitch'
 
 interface Step {
   number: string // CS147 assignment number, e.g. 'A1'
@@ -63,10 +63,15 @@ const LABELS: Record<Ext, string> = {
   mp4: 'MP4',
   readme: 'Readme',
   prototype: 'Prototype',
+  poster: 'Poster',
+  slide: 'Slide',
+  pitch: 'Pitch',
 }
 
 function localFile(step: Step, ext: Ext) {
-  if (ext === 'readme') return fileUrl(`${step.slug}-readme.pdf`)
+  // Readme, poster, slide and pitch are PDFs named <slug>-<kind>.pdf.
+  if (ext === 'readme' || ext === 'poster' || ext === 'slide' || ext === 'pitch')
+    return fileUrl(`${step.slug}-${ext}.pdf`)
   return fileUrl(`${step.slug}.${ext}`)
 }
 
@@ -153,7 +158,13 @@ const STEPS: Step[] = [
     title: 'Poster, Pitch, & Demo',
     blurb:
       'Our poster, pitch and live demo for the CS147 showcase.',
+    formats: ['poster', 'slide', 'pitch'],
     hasVideo: true,
+    hasMp4: true, // the demo video: poster-pitch-demo.mp4
+    youtubeId: '9m3-b4rAr8Y', // the slide (poster-pitch-demo-cover.jpg) is its thumbnail
+    links: {
+      video: 'https://www.youtube.com/shorts/9m3-b4rAr8Y',
+    },
   },
   {
     number: 'A11',
