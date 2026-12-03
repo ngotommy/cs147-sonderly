@@ -33,7 +33,7 @@
   --nav-height: 64px;
   --content-width: 1120px;
   --gutter: clamp(16px, 4vw, 48px);
-  --section-space: clamp(72px, 10vw, 128px);
+  --section-space: clamp(56px, 5vw, 72px);
 
   /* Motion, from the app's StorySky and FadeView */
   --draw-ms: 2.4s;
@@ -327,13 +327,11 @@ button {
   padding: var(--section-space) max(var(--gutter), (100% - var(--content-width)) / 2);
 }
 
-/* Each screen gets the whole viewport to itself, content centred, so the
-   next section never peeks in while you're looking at this one. (Process is
-   a long scroll, so it just gets the padding.) */
+/* The hero, team, Leo and closing screens get the whole viewport, content
+   centred. On phones and tablets every section does (see the 860px rule
+   below); on desktop the shorter About sections just get the padding, so
+   there's no big empty gap between them. (Process is a long scroll.) */
 .hero,
-.intro,
-.how,
-.topics-band,
 .team,
 .cta,
 .leo {
@@ -737,14 +735,29 @@ button {
   color: var(--muted-text);
 }
 
-.icon-circle {
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
+.how-step-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
   margin-bottom: var(--space-xs);
-  border-radius: 50%;
-  background: var(--card);
+}
+
+.how-step-number {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--daffodil);
+  font-variant-numeric: tabular-nums;
+}
+
+.how-step-rule {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.how-step-icon {
+  color: var(--muted-text);
 }
 
 /* Topics */
@@ -1634,6 +1647,12 @@ a.file-button:hover { opacity: 0.8; }
 
   :root {
     --section-space: 112px;
+  }
+
+  .intro,
+  .how,
+  .topics-band {
+    min-height: 100svh;
   }
 
   .hero {

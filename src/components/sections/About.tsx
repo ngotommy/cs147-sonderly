@@ -80,9 +80,13 @@ export default function About() {
         <ol className="how-steps">
           {STEPS.map(({ icon: Icon, title, body }, i) => (
             <li key={title} className="card how-step" data-reveal style={reveal(i * 120)}>
-              <span className="icon-circle">
-                <Icon size={24} />
-              </span>
+              {/* A step number and a plain line icon, so it reads as a
+                  sequence rather than a row of buttons. */}
+              <div className="how-step-top" aria-hidden="true">
+                <span className="how-step-number">{String(i + 1).padStart(2, '0')}</span>
+                <span className="how-step-rule" />
+                <Icon size={22} strokeWidth={1.75} className="how-step-icon" />
+              </div>
               <h3>{title}</h3>
               <p>{body}</p>
             </li>

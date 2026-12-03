@@ -8,7 +8,7 @@ export default function CallToAction() {
   return (
     <section className="band cta" data-scene="cta">
       <StarIcon glow className="cta-star breathe breathe-2" />
-      <h2 data-reveal>Notice the stories around you.</h2>
+      <h2 data-reveal>Wander into others’ stories.</h2>
       <p className="lead muted" data-reveal style={{ '--reveal-delay': '120ms' } as React.CSSProperties}>
         Everyone has one. Start by listening.
       </p>
