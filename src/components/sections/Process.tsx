@@ -187,15 +187,15 @@ const STEPS: Step[] = [
 // body, closing back at Algieba), so the line draws through the assignments
 // in order. Positions are percent of the box, from the stars' real positions.
 const LEO = [
-  { star: 'Ras Elased', x: 92, y: 23 },
-  { star: 'Rasalas', x: 86, y: 10 },
-  { star: 'Adhafera', x: 72, y: 25 },
-  { star: 'Algieba', x: 68, y: 45 },
-  { star: 'Eta Leonis', x: 78, y: 62 },
-  { star: 'Regulus', x: 76, y: 90 },
-  { star: 'Chertan', x: 32, y: 70 },
-  { star: 'Denebola', x: 8, y: 75 },
-  { star: 'Zosma', x: 31, y: 41 },
+  { x: 92, y: 23 }, // Ras Elased
+  { x: 86, y: 10 }, // Rasalas
+  { x: 72, y: 25 }, // Adhafera
+  { x: 68, y: 45 }, // Algieba
+  { x: 78, y: 62 }, // Eta Leonis
+  { x: 76, y: 90 }, // Regulus
+  { x: 32, y: 70 }, // Chertan
+  { x: 8, y: 75 }, // Denebola
+  { x: 31, y: 41 }, // Zosma
 ]
 // The path in assignment order, then the line that closes the body.
 const LEO_LINES = [...LEO.slice(1).map((_, i) => [i, i + 1]), [8, 3]]
@@ -299,7 +299,6 @@ function Leo() {
               <span className="star-label">{step.number}</span>
               <span className="leo-tip" aria-hidden="true">
                 {step.title}
-                <span className="caption">{pos.star}</span>
               </span>
             </button>
           )

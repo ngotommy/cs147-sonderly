@@ -1110,29 +1110,28 @@ button {
   transition: opacity 0.3s ease-out, translate 0.3s ease-out;
 }
 
-/* Stars near the right edge open their label to the left. */
-.leo-star:nth-of-type(1) .leo-tip,
-.leo-star:nth-of-type(2) .leo-tip {
-  left: auto;
-  right: -8px;
-  translate: 0 4px;
-}
-
-.leo-tip .caption {
-  font-weight: 400;
-}
-
 .leo-star:hover .leo-tip,
 .leo-star:focus-visible .leo-tip {
   opacity: 1;
   translate: -50% 0;
 }
 
-.leo-star:nth-of-type(1):hover .leo-tip,
-.leo-star:nth-of-type(2):hover .leo-tip,
-.leo-star:nth-of-type(1):focus-visible .leo-tip,
-.leo-star:nth-of-type(2):focus-visible .leo-tip {
-  translate: 0 0;
+/* On narrow screens there is no room to centre the labels of the two stars
+   near the right edge, so they open to the left instead of being clipped. */
+@media (max-width: 720px) {
+  .leo-star:nth-of-type(1) .leo-tip,
+  .leo-star:nth-of-type(2) .leo-tip {
+    left: auto;
+    right: -8px;
+    translate: 0 4px;
+  }
+
+  .leo-star:nth-of-type(1):hover .leo-tip,
+  .leo-star:nth-of-type(2):hover .leo-tip,
+  .leo-star:nth-of-type(1):focus-visible .leo-tip,
+  .leo-star:nth-of-type(2):focus-visible .leo-tip {
+    translate: 0 0;
+  }
 }
 
 .step-files { justify-content: flex-end; }
