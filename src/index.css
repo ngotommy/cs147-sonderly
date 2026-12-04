@@ -787,12 +787,6 @@ button {
   flex: 1;
 }
 
-.topics-hint {
-  display: flex;
-  align-items: center;
-  gap: var(--space-xs);
-}
-
 /* Team: at least a full screen tall with the content centred, so when it's
    in view nothing from the next section (like its star) peeks in. */
 .team {

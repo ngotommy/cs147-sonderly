@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronRight, Compass, Mic, Play, Plus } from 'lucide-react'
+import { ChevronRight, Compass, Play, Plus } from 'lucide-react'
 import { TOPICS } from '../../data/topics.ts'
 import StoryIntro from './StoryIntro.tsx'
 
@@ -63,9 +63,6 @@ function TopicPicker() {
           Different prompt <ChevronRight size={16} />
         </button>
       </div>
-      <p className="caption topics-hint">
-        <Mic size={16} /> In the app, you’d tap the pink button and answer out loud.
-      </p>
     </div>
   )
 }
@@ -97,7 +94,7 @@ export default function About() {
       <div className="band topics-band" id="topics" data-scene="topics">
         <h2 data-reveal>Pick a topic</h2>
         <p className="lead muted" data-reveal style={reveal(120)}>
-          Every story starts with a prompt. Try one.
+          Every story starts with a prompt.
         </p>
         <TopicPicker />
       </div>
