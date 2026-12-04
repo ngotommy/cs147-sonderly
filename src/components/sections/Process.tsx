@@ -150,7 +150,14 @@ const STEPS: Step[] = [
     title: 'High-fi Prototype',
     blurb:
       'The working app, built with Expo, reworked using what the heuristic evaluation turned up.',
+    hasReadme: true,
+    hasPrototype: true,
     coverFit: { background: '#000000' },
+    links: {
+      // The app's code. After the teaching team's Monday check, this can point
+      // to the preview build page on expo.dev instead.
+      prototype: 'https://github.com/cs147L-26au/sonderly',
+    },
   },
   {
     number: 'A10',
