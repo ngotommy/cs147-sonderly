@@ -6,7 +6,7 @@ import StarIcon from '../StarIcon.tsx'
 // e.g. needfinding.pdf, needfinding.pptx and needfinding-cover.jpg.
 // Missing files show as disabled buttons / a placeholder cover.
 const DIR = '../../assets/process/'
-const FILES = import.meta.glob<string>('../../assets/process/*.{pdf,pptx,xlsx,mp4,jpg,jpeg,png,webp}', {
+const FILES = import.meta.glob<string>('../../assets/process/*.{pdf,pptx,xlsx,docx,mp4,jpg,jpeg,png,webp}', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -23,7 +23,7 @@ function coverUrl(slug: string) {
   }
 }
 
-type Ext = 'pdf' | 'pptx' | 'xlsx' | 'video' | 'mp4' | 'readme' | 'prototype' | 'poster' | 'slide' | 'pitch'
+type Ext = 'pdf' | 'pptx' | 'xlsx' | 'docx' | 'video' | 'mp4' | 'readme' | 'prototype' | 'poster' | 'slide' | 'slidePptx' | 'pitch'
 
 interface Step {
   number: string // CS147 assignment number, e.g. 'A1'
@@ -59,16 +59,19 @@ const LABELS: Record<Ext, string> = {
   pdf: 'PDF',
   pptx: 'Slides',
   xlsx: 'Spreadsheet',
+  docx: 'Word',
   video: 'Video',
   mp4: 'MP4',
   readme: 'Readme',
   prototype: 'Prototype',
   poster: 'Poster',
   slide: 'Slide',
+  slidePptx: 'Slide PPTX',
   pitch: 'Pitch',
 }
 
 function localFile(step: Step, ext: Ext) {
+  if (ext === 'slidePptx') return fileUrl(`${step.slug}-slide.pptx`)
   // Readme, poster, slide and pitch are PDFs named <slug>-<kind>.pdf.
   if (ext === 'readme' || ext === 'poster' || ext === 'slide' || ext === 'pitch')
     return fileUrl(`${step.slug}-${ext}.pdf`)
@@ -165,7 +168,7 @@ const STEPS: Step[] = [
     title: 'Poster, Pitch, & Demo',
     blurb:
       'Our poster, pitch and live demo for the CS147 showcase.',
-    formats: ['poster', 'slide', 'pitch'],
+    formats: ['poster', 'slide', 'slidePptx', 'pitch'],
     hasVideo: true,
     hasMp4: true, // the demo video: poster-pitch-demo.mp4
     youtubeId: '9m3-b4rAr8Y', // the slide (poster-pitch-demo-cover.jpg) is its thumbnail
@@ -177,6 +180,7 @@ const STEPS: Step[] = [
     number: 'A11',
     slug: 'final-report',
     title: 'Final Report',
+    formats: ['pdf', 'docx'],
     blurb:
       'The full write-up of our process, from the first interviews to the final app.',
   },
@@ -487,11 +491,15 @@ export default function Process() {
                         className="file-button"
                         target="_blank"
                         rel="noreferrer"
-                        // Save videos and spreadsheets instead of opening them in a new tab.
+                        // Save videos, spreadsheets, Word docs and slide decks instead of opening them in a new tab.
                         download={
-                          (ext === 'mp4' || ext === 'xlsx') && !link
-                            ? `Sonderly ${step.title}.${ext}`
-                            : undefined
+                          link
+                            ? undefined
+                            : ext === 'slidePptx'
+                              ? `Sonderly ${step.title} Slide.pptx`
+                              : ext === 'mp4' || ext === 'xlsx' || ext === 'docx'
+                                ? `Sonderly ${step.title}.${ext}`
+                                : undefined
                         }
                       >
                         {LABELS[ext]}

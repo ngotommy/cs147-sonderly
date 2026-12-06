@@ -22,10 +22,13 @@ Other kinds of file, for steps that list them in `formats` or set the matching
 flag in `Process.tsx`:
 
 - `<slug>.mp4`: MP4 download (`hasMp4`)
+- `<slug>.docx`: Word download (list `docx` in `formats`; A11 uses it)
 - `<slug>-readme.pdf`: Readme (`hasReadme`)
 - `<slug>-poster.pdf`, `<slug>-slide.pdf`, `<slug>-pitch.pdf`: Poster, Slide and
   Pitch (A10 uses all three; `poster-pitch-demo-pitch.docx` is the pitch's
   Word source, kept here but not shown on the site)
+- `<slug>-slide.pptx`: the slide's PowerPoint, as a "Slide PPTX" download
+  (list `slidePptx` in `formats`; A10 uses it)
 
 Hosting a file elsewhere (e.g. Google Drive)? Add it to that step's `links` in
 `src/components/sections/Process.tsx` instead; links take priority over files here.
